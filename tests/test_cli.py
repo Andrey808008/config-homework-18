@@ -33,7 +33,8 @@ class CliTests(unittest.TestCase):
                 result = run_cli("--input", ROOT / "examples" / name)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stderr, "")
-                self.assertEqual(xml_tree.fromstring(result.stdout).tag, "config")
+                root = xml_tree.fromstring(result.stdout)
+                self.assertEqual(root.tag, "config")
 
     def test_short_option_and_xml_values(self):
         with tempfile.TemporaryDirectory() as directory:
