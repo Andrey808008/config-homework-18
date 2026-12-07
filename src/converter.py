@@ -3,7 +3,7 @@
 import json
 import re
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as xml_tree
 
 from lark import Lark, UnexpectedInput
 
@@ -104,27 +104,27 @@ def parse_config(text):
 def value_to_xml(value):
     """Создать XML-элемент для значения любого поддерживаемого типа."""
     if isinstance(value, int):
-        element = ET.Element("number")
+        element = xml_tree.Element("number")
         element.text = str(value)
     elif isinstance(value, str):
-        element = ET.Element("string")
+        element = xml_tree.Element("string")
         element.text = value
     elif isinstance(value, list):
-        element = ET.Element("array")
+        element = xml_tree.Element("array")
         for item in value:
             element.append(value_to_xml(item))
     else:
-        element = ET.Element("dictionary")
+        element = xml_tree.Element("dictionary")
         for name, item in value.items():
-            entry = ET.SubElement(element, "entry", name=name)
+            entry = xml_tree.SubElement(element, "entry", name=name)
             entry.append(value_to_xml(item))
     return element
 
 
 def convert(text):
     """Преобразовать конфигурацию в форматированный XML-документ."""
-    root = ET.Element("config")
+    root = xml_tree.Element("config")
     root.append(value_to_xml(parse_config(text)))
-    ET.indent(root, space="  ")
-    xml = ET.tostring(root, encoding="unicode", xml_declaration=True)
+    xml_tree.indent(root, space="  ")
+    xml = xml_tree.tostring(root, encoding="unicode", xml_declaration=True)
     return xml.replace("\r", "&#13;")

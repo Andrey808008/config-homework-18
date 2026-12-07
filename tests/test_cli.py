@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as xml_tree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ class CliTests(unittest.TestCase):
                 result = run_cli("--input", ROOT / "examples" / name)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stderr, "")
-                self.assertEqual(ET.fromstring(result.stdout).tag, "config")
+                self.assertEqual(xml_tree.fromstring(result.stdout).tag, "config")
 
     def test_short_option_and_xml_values(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -41,7 +41,7 @@ class CliTests(unittest.TestCase):
             path.write_text('global _N = 7 { A: .[_N].; }', encoding="utf-8")
             result = run_cli("-i", path)
         self.assertEqual(result.returncode, 0, result.stderr)
-        root = ET.fromstring(result.stdout)
+        root = xml_tree.fromstring(result.stdout)
         self.assertEqual(root.find("dictionary/entry/number").text, "7")
 
     def test_error_has_no_xml_output(self):

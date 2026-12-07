@@ -1,7 +1,7 @@
 """Тесты синтаксиса, вычисления констант и XML."""
 
 import unittest
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as xml_tree
 
 from src.converter import ConfigError, convert, parse_config
 
@@ -67,7 +67,7 @@ class ParserTests(unittest.TestCase):
 
     def test_xml_structure_and_escaping(self):
         xml = convert('{ Name: "A & <B>"; Data: (list 12 {}); }')
-        root = ET.fromstring(xml)
+        root = xml_tree.fromstring(xml)
         self.assertEqual(root.tag, "config")
         self.assertEqual(root.find("dictionary/entry").get("name"), "Name")
         self.assertEqual(root.find("dictionary/entry/string").text, "A & <B>")
@@ -77,11 +77,11 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(array[0].text, "12")
 
     def test_xml_preserves_carriage_return(self):
-        root = ET.fromstring(convert('"первая\\rвторая"'))
+        root = xml_tree.fromstring(convert('"первая\\rвторая"'))
         self.assertEqual(root.find("string").text, "первая\rвторая")
 
     def test_xml_preserves_empty_string(self):
-        root = ET.fromstring(convert('""'))
+        root = xml_tree.fromstring(convert('""'))
         self.assertIsNotNone(root.find("string"))
         self.assertEqual(root.find("string").text or "", "")
 
